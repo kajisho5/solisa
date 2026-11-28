@@ -3,9 +3,9 @@
 //! Windows には一切依存しない。どの環境でも試験できる。
 //! データの形は部品どうしの約束なので、項目の名前と型を変えない。
 
-// 実行の流れ（イシュー #5）ができるまで、この部品は main から使われない。
-// そのため「使われていない」という警告が出る。#5 で使い始めたら、この1行は消す。
-#![allow(dead_code)]
+// 呼び出し側（実行の流れと wasapi.rs）は Windows のときだけ組み込まれるため、
+// Linux 向けのビルドでは使われていない扱いになる。Windows 向けでは使われるので、Linux のときだけ警告を止める。
+#![cfg_attr(not(windows), allow(dead_code))]
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Flow {
