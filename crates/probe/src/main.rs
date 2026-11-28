@@ -1,3 +1,4 @@
+mod formats;
 mod report;
 #[cfg(windows)]
 mod wasapi;
