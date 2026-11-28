@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: 書式の確認
+        run: cargo fmt --all --check
+      - name: 静的検査
+        run: cargo clippy --all-targets -- -D warnings
+      - name: 試験
+        run: cargo test --all
