@@ -1,9 +1,6 @@
 //! Windows 標準の音の仕組み（WASAPI）から、音の出入口の情報を取り出す部分。
 //! Windows 専用。音を出す・録る・設定を変えることはしない。
 #![cfg(windows)]
-// 呼び出し側（実行の流れ）は #5 で作る。それまでの暫定で、使われていない警告を止める。
-// #5 で main.rs から使い始めたら、この1行を消すこと。
-#![allow(dead_code)]
 
 use crate::formats::{Candidate, candidates, channel_masks, choose_open, summarize};
 use crate::report::{
