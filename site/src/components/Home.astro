@@ -1,0 +1,119 @@
+---
+import { REPO, RELEASE, type Copy } from '../content';
+
+interface Props {
+  t: Copy;
+}
+const { t } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const home = t.lang === 'en' ? base : `${base}ja/`;
+const otherHref = t.lang === 'en' ? `${base}ja/` : base;
+const design = `${REPO}/blob/main/docs/DESIGN.md`;
+const readme = `${REPO}#readme`;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<header class="top">
+  <a class="logo" href={home} aria-label="SOLISA">
+    <i aria-hidden="true"></i>SOLISA
+  </a>
+  <nav class="mono" aria-label={t.lang === 'en' ? 'Sections' : 'ページ内'}>
+    <a href="#plan">{t.nav.plan}</a>
+    <a href="#probe">{t.nav.probe}</a>
+    <a href="#scope">{t.nav.scope}</a>
+    <a href={REPO}>GitHub</a>
+    <a href={otherHref} lang={t.lang === 'en' ? 'ja' : 'en'}>{t.nav.other}</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="pill mono"><b aria-hidden="true"></b>{t.status}</p>
+      <h1>
+        {t.h1[0]}<mark>{t.h1[1]}</mark>{t.h1[2]}
+      </h1>
+      <p class="sub">{t.sub}</p>
+      <div class="cta">
+        <a class="btn primary" href={RELEASE}>{t.ctaProbe}</a>
+        <a class="btn" href={design}>{t.ctaDesign}</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="stack">
+        <div class="plane p1"><span>{t.stack.apps[0]}</span></div>
+        <div class="plane p2"><span>{t.stack.apps[1]}</span></div>
+        <div class="plane p3"><span>{t.stack.apps[2]}</span></div>
+        <div class="plane core"><span>{t.stack.layer}</span></div>
+        <div class="plane dev"><span>{t.stack.device}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <ul class="strip mono">
+    {
+      t.strip.map((s) => (
+        <li>
+          <span class:list={['dot', s.state]} aria-hidden="true" />
+          {s.label}
+          <strong>{s.value}</strong>
+        </li>
+      ))
+    }
+  </ul>
+
+  <section id="plan" class="block">
+    <h2>{t.planTitle}</h2>
+    <p class="note">{t.planNote}</p>
+    <ol class="grid">
+      {
+        t.plan.map((p, i) => (
+          <li>
+            <small class="mono">
+              {pad(i + 1)} · {t.planned}
+            </small>
+            <span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="probe" class="block probe">
+    <div class="probe-head">
+      <h2>{t.probeTitle}</h2>
+      <p class="note">{t.probeLead}</p>
+    </div>
+    <div class="cols">
+      <div>
+        <h3 class="mono">{t.checksTitle}</h3>
+        <ul class="list">{t.checks.map((c) => <li>{c}</li>)}</ul>
+      </div>
+      <div>
+        <h3 class="mono">{t.neverTitle}</h3>
+        <ul class="list never">{t.never.map((c) => <li>{c}</li>)}</ul>
+      </div>
+      <div>
+        <h3 class="mono">{t.stepsTitle}</h3>
+        <ol class="steps">{t.steps.map((c) => <li>{c}</li>)}</ol>
+        <a class="btn primary small" href={RELEASE}>{t.ctaProbe}</a>
+        <a class="link mono" href={readme}>{t.readme} →</a>
+      </div>
+    </div>
+    <p class="warn">{t.warn}</p>
+  </section>
+
+  <section id="scope" class="block">
+    <h2>{t.outTitle}</h2>
+    <ul class="tags mono">{t.out.map((o) => <li>{o}</li>)}</ul>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span>SOLISA — {t.footName}</span>
+  <span>{t.footLicense}</span>
+  <a href={REPO}>github.com/kajisho5/solisa</a>
+</footer>

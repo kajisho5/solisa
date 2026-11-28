@@ -1,0 +1,42 @@
+---
+import '../styles/site.css';
+import type { Copy } from '../content';
+
+interface Props {
+  t: Copy;
+}
+const { t } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const enUrl = new URL(base, Astro.site).href;
+const jaUrl = new URL(`${base}ja/`, Astro.site).href;
+const canonical = t.lang === 'en' ? enUrl : jaUrl;
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="ja" href={jaUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#e8eaec" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
