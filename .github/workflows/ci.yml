@@ -16,3 +16,24 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: 試験
         run: cargo test --all
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: 実行ファイルを作る
+        run: cargo build --release -p solisa-probe
+      - name: 起動確認
+        shell: pwsh
+        run: ./.github/scripts/smoke-test.ps1 -Exe ./target/release/solisa-probe.exe
+      - name: 結果と実行ファイルを保存する
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: solisa-probe-windows
+          path: |
+            probe-ci.txt
+            probe-ci-exclusive.txt
+            target/release/solisa-probe.exe
+          retention-days: 14
+          if-no-files-found: warn
