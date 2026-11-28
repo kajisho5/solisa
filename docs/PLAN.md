@@ -54,14 +54,15 @@ main.rs ──（#5）── 引数を読む cli.rs
 - Rust の最新の安定バージョンは 1.100.1（2026年11月27日公開）。https://blog.rust-lang.org/releases
 - `windows` 部品の最新は 0.62.2（2025年10月6日公開）。https://docs.rs/crate/windows/latest
 - 作業環境（Linux）に、Windows 向けのビルド対象 `x86_64-pc-windows-msvc` を追加できる
-- 作業環境の `gh` は GraphQL が使えない。`gh api` の REST は使える（イシューの作成と一覧で確認）
+- 作業環境の `gh` は GraphQL が使えない。`gh api` の REST は使える（イシューの作成・一覧、PR の作成で確認）
+- PR を `main` に入れる操作は、計画を作ったセッションでは安全装置に拒否された。拒否された場合は、持ち主に入れてもらう
 
 未確認：
 
 - 作業環境で `cargo check --target x86_64-pc-windows-msvc` が最後まで通るか（対象の追加までしか試していない）
 - GitHub の Windows の実行環境に、音の出入口があるか、音のサービスが動いているか
 - GitHub の実行環境に rustup が入っているか
-- `gh api` での PR 作成・CI 結果の取得・マージが、この環境で動くか
+- `gh api` での CI 結果の取得が、この環境で動くか
 - `windows` 部品 0.62.2 での、各機能の正確な引数の形（#3 で確かめる）
 
 未確認の点にぶつかったら、事実を PR に書く。推測で埋めない。
