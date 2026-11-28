@@ -1,0 +1,98 @@
+name: リリース
+
+# main に入ったとき、Cargo.toml のバージョンのタグ（v<バージョン>）がまだ無ければ、
+# Windows で作って起動確認を通した実行ファイルを付けてリリースを作る。
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# 同時に2つ走って二重にリリースを作らないよう、1つずつ順番に動かす。
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: バージョンを読む
+        id: version
+        shell: pwsh
+        run: |
+          $meta = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+          $v = ($meta.packages | Where-Object { $_.name -eq 'solisa-probe' }).version
+          if (-not $v) { throw 'solisa-probe のバージョンを読めませんでした' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Output "バージョン: $v"
+
+      - name: 同じバージョンのタグが既にあるか
+        id: tag
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$env:TAG" --silent 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            "exists=true" >> $env:GITHUB_OUTPUT
+            Write-Output "$env:TAG は既にあります。リリースは作りません。"
+          } else {
+            "exists=false" >> $env:GITHUB_OUTPUT
+            Write-Output "$env:TAG はまだありません。リリースを作ります。"
+          }
+          exit 0
+
+      - name: 実行ファイルを作る
+        if: steps.tag.outputs.exists == 'false'
+        run: cargo build --release -p solisa-probe
+
+      - name: 起動確認
+        if: steps.tag.outputs.exists == 'false'
+        shell: pwsh
+        run: ./.github/scripts/smoke-test.ps1 -Exe ./target/release/solisa-probe.exe
+
+      - name: 確認用の値（SHA-256）を作る
+        if: steps.tag.outputs.exists == 'false'
+        shell: pwsh
+        run: |
+          Copy-Item ./target/release/solisa-probe.exe ./solisa-probe.exe
+          $hash = (Get-FileHash ./solisa-probe.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  solisa-probe.exe" | Out-File -Encoding ascii -NoNewline ./solisa-probe.exe.sha256
+          Write-Output "SHA-256: $hash"
+
+      - name: リリースの説明文を作る
+        if: steps.tag.outputs.exists == 'false'
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # CHANGELOG.md の「## <バージョン>」の節を取り出す。無ければ失敗にする（説明の無いリリースを出さない）。
+          $lines = Get-Content -Encoding utf8 ./CHANGELOG.md
+          $start = [Array]::IndexOf($lines, "## $env:VERSION")
+          if ($start -lt 0) { throw "CHANGELOG.md に「## $env:VERSION」の節がありません" }
+          $body = @()
+          for ($i = $start + 1; $i -lt $lines.Count; $i++) {
+            if ($lines[$i].StartsWith('## ')) { break }
+            $body += $lines[$i]
+          }
+          ($body -join "`n").Trim() | Out-File -Encoding utf8 ./release-notes.md
+          Get-Content -Encoding utf8 ./release-notes.md
+
+      - name: リリースを作る
+        if: steps.tag.outputs.exists == 'false'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          gh release create $env:TAG ./solisa-probe.exe ./solisa-probe.exe.sha256 `
+            --repo $env:GITHUB_REPOSITORY `
+            --target $env:GITHUB_SHA `
+            --title "solisa-probe $env:TAG" `
+            --notes-file ./release-notes.md
+          if ($LASTEXITCODE -ne 0) { throw "リリースの作成に失敗しました: $LASTEXITCODE" }
