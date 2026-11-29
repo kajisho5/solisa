@@ -60,4 +60,4 @@ Windows のパソコンで1回だけ実行します。
 
 ## ライセンス
 
-MIT または Apache-2.0 のどちらかを、利用する方が選べます。内容は [LICENSE-MIT](LICENSE-MIT) と [LICENSE-APACHE](LICENSE-APACHE) にあります。
+Apache-2.0 です。内容は [LICENSE](LICENSE) にあります。
