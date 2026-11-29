@@ -1,5 +1,7 @@
 # SOLISA
 
+紹介ページ（英語・日本語）：https://kajisho5.github.io/solisa/
+
 SOLISA（Shared Open Layer for Isolated, Synchronized Audio）は、Windows で動く、複数のアプリが同時に使える低遅延の音声サーバーと、その取り決めを書いた仕様書を作る計画です。
 
 **いまは下調べの段階で、音声サーバー本体はまだ作り始めていません。** 先に、お使いのパソコンと音の機材が Windows からどう見えるかを調べる小さな道具 `solisa-probe` を用意しました。設計の背景は [docs/DESIGN.md](docs/DESIGN.md)、作業の計画は [docs/PLAN.md](docs/PLAN.md) をご覧ください。
